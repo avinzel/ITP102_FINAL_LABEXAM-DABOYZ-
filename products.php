@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products – Aling Nena's</title>
+  <title>Products – Quick Stock</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -58,15 +58,15 @@
     </div>
     <div class="form-group">
       <label class="form-label">Selling Price (₱)</label>
-      <input type="number" id="formPrice" class="input" placeholder="0.00">
+      <input type="number" id="formPrice" class="input" placeholder="0.00" min="0" step="0.01">
     </div>
     <div class="form-group">
       <label class="form-label">Cost Price (₱)</label>
-      <input type="number" id="formCost" class="input" placeholder="0.00">
+      <input type="number" id="formCost" class="input" placeholder="0.00" min="0" step="0.01">
     </div>
     <div class="form-group">
       <label class="form-label">Stock Quantity</label>
-      <input type="number" id="formStock" class="input" placeholder="0">
+      <input type="number" id="formStock" class="input" placeholder="0" min="0">
     </div>
     <div class="form-group">
       <label class="form-label">Category</label>
@@ -94,7 +94,7 @@
     </div>
     <input type="hidden" id="restockId">
     <label class="form-label">Quantity to Add</label>
-    <input type="number" id="restockQty" class="input" placeholder="Enter quantity" style="font-size:16px;font-weight:800;text-align:center;margin-bottom:14px">
+    <input type="number" id="restockQty" class="input" placeholder="Enter quantity" min="1" step="1" style="font-size:16px;font-weight:800;text-align:center;margin-bottom:14px">
     <button class="btn btn-success" style="width:100%;padding:12px" onclick="doRestock()">✓ Confirm Restock</button>
   </div>
 </div>
@@ -119,6 +119,16 @@
   // Inline close icon since we can't use template literals with PHP mixed
   document.querySelector('#productModal .modal-close').innerHTML =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  // Block negative values on number inputs via keyboard/paste
+  document.querySelectorAll('input[type="number"]').forEach(input => {
+    input.addEventListener('input', function () {
+      const min = parseFloat(this.min);
+      if (!isNaN(min) && parseFloat(this.value) < min) {
+        this.value = min;
+      }
+    });
+  });
 
   let allProducts = [];
 
@@ -200,9 +210,12 @@
     const stock = parseInt(document.getElementById('formStock').value);
     const cat   = document.getElementById('formCategory').value;
 
-    if (!name)         return showToast('Product name is required!', 'error');
-    if (isNaN(price))  return showToast('Valid price is required!', 'error');
-    if (isNaN(stock))  return showToast('Valid stock quantity is required!', 'error');
+    if (!name)              return showToast('Product name is required!', 'error');
+    if (isNaN(price))       return showToast('Valid price is required!', 'error');
+    if (price < 0)          return showToast('Price cannot be negative!', 'error');
+    if (cost < 0)           return showToast('Cost cannot be negative!', 'error');
+    if (isNaN(stock))       return showToast('Valid stock quantity is required!', 'error');
+    if (stock < 0)          return showToast('Stock cannot be negative!', 'error');
 
     const result = await api('api/save_product.php', { id: id ? +id : 0, name, price, cost, stock, category: cat });
     if (result.error) return showToast(result.error, 'error');

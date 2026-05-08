@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Point of Sale – Aling Nena's</title>
+  <title>Point of Sale – Quick Stock</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -72,7 +72,7 @@
   <div class="modal-box" style="max-width:340px">
     <div class="receipt-header">
       <div style="font-size:32px;margin-bottom:6px">🏪</div>
-      <div class="receipt-store">Aling Nena's</div>
+      <div class="receipt-store">Quick Stock</div>
       <div class="receipt-sub">OFFICIAL RECEIPT</div>
       <div class="receipt-time" id="receiptTime"></div>
     </div>
